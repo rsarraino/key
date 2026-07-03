@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Piano & Bateria Virtual</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* IBM Carbon Design Language — Dark Theme (Gray 100) */
+        :root {
+            --cds-background: #161616;
+            --cds-layer-01: #262626;
+            --cds-layer-02: #393939;
+            --cds-layer-03: #525252;
+            --cds-text-primary: #f4f4f4;
+            --cds-text-secondary: #c6c6c6;
+            --cds-text-placeholder: #6f6f6f;
+            --cds-border-subtle: #393939;
+            --cds-border-strong: #6f6f6f;
+            --cds-interactive: #4589ff;
+            --cds-interactive-hover: #6ea6ff;
+            --cds-focus: #ffffff;
+            --cds-support-error: #fa4d56;
+            --cds-support-success: #42be65;
+            --cds-support-warning: #f1c21b;
+            --cds-support-info: #4589ff;
+            --cds-button-primary: #0f62fe;
+            --cds-button-primary-hover: #0353e9;
+            --cds-button-secondary: #6f6f6f;
+            --cds-spacing-03: 0.5rem;
+            --cds-spacing-04: 0.75rem;
+            --cds-spacing-05: 1rem;
+            --cds-spacing-06: 1.5rem;
+            --cds-spacing-07: 2rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--cds-background);
+            color: var(--cds-text-primary);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            padding: var(--cds-spacing-05) var(--cds-spacing-05);
+            text-align: center;
+            width: 100%;
+            background: var(--cds-layer-01);
+            border-bottom: 1px solid var(--cds-border-subtle);
+        }
+
+        .header h1 {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            color: var(--cds-text-primary);
+            margin-bottom: var(--cds-spacing-04);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: var(--cds-spacing-04);
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: var(--cds-spacing-03) 0;
+        }
+
+        .controls label {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.32px;
+            color: var(--cds-text-secondary);
+            text-transform: uppercase;
+        }
+
+        .controls select, .controls button {
+            font-family: 'IBM Plex Sans', sans-serif;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-bottom: 1px solid var(--cds-border-strong);
+            border-radius: 0;
+            background: var(--cds-layer-02);
+            color: var(--cds-text-primary);
+            font-size: 0.875rem;
+            font-weight: 400;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s;
+            height: 2.5rem;
+        }
+
+        .controls select:hover, .controls button:hover {
+            background: var(--cds-layer-03);
+        }
+
+        .controls select:focus, .controls button:focus {
+            outline: 2px solid var(--cds-focus);
+            outline-offset: -2px;
+        }
+
+        .controls button.active {
+            background: var(--cds-button-primary);
+            border-color: var(--cds-button-primary);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .controls button.active:hover {
+            background: var(--cds-button-primary-hover);
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 0;
+        }
+
+        .mode-buttons button {
+            border: 1px solid var(--cds-border-subtle);
+        }
+
+        .mode-buttons button:first-child {
+            border-right: none;
+        }
+
+        /* Piano Styles */
+        .piano-container {
+            margin-top: var(--cds-spacing-06);
+            padding: var(--cds-spacing-05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .piano {
+            display: flex;
+            position: relative;
+            border-radius: 0 0 2px 2px;
+            overflow: visible;
+        }
+
+        .key {
+            position: relative;
+            cursor: pointer;
+            transition: background 0.05s;
+        }
+
+        .key.white {
+            width: 48px;
+            height: 180px;
+            background: linear-gradient(180deg, #f4f4f4 0%, #e0e0e0 100%);
+            border: 1px solid var(--cds-border-subtle);
+            border-radius: 0 0 2px 2px;
+            z-index: 1;
+        }
+
+        .key.white:hover {
+            background: linear-gradient(180deg, #ffffff 0%, #f4f4f4 100%);
+        }
+
+        .key.white.pressed {
+            background: linear-gradient(180deg, #c6c6c6 0%, #a8a8a8 100%);
+            transform: translateY(2px);
+        }
+
+        .key.black {
+            width: 30px;
+            height: 115px;
+            background: linear-gradient(180deg, #393939 0%, #161616 100%);
+            border: 1px solid #000;
+            border-radius: 0 0 2px 2px;
+            margin-left: -15px;
+            margin-right: -15px;
+            z-index: 2;
+        }
+
+        .key.black:hover {
+            background: linear-gradient(180deg, #525252 0%, #262626 100%);
+        }
+
+        .key.black.pressed {
+            background: linear-gradient(180deg, #6f6f6f 0%, #393939 100%);
+            transform: translateY(2px);
+        }
+
+        .key .label {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.625rem;
+            font-weight: 500;
+            color: var(--cds-text-placeholder);
+            pointer-events: none;
+        }
+
+        .key.black .label {
+            color: var(--cds-text-secondary);
+            bottom: 6px;
+            font-size: 0.5625rem;
+        }
+
+        /* Drum Styles */
+        .drum-container {
+            margin-top: var(--cds-spacing-06);
+            padding: var(--cds-spacing-05);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .drum-kit {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: var(--cds-spacing-04);
+            max-width: 700px;
+            width: 100%;
+            padding: 0 var(--cds-spacing-03);
+        }
+
+        .drum-pad {
+            aspect-ratio: 1;
+            width: 100%;
+            max-width: 120px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.08s, filter 0.08s;
+            border: 1px solid rgba(255,255,255,0.15);
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-align: center;
+            padding: var(--cds-spacing-03);
+        }
+
+        .drum-pad:hover {
+            transform: scale(1.03);
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        .drum-pad:active,
+        .drum-pad.pressed {
+            transform: scale(0.95);
+            filter: brightness(1.4);
+        }
+
+        .drum-pad .key-hint {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.625rem;
+            font-weight: 400;
+            margin-top: 4px;
+            opacity: 0.7;
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 2px;
+        }
+
+        /* Drum pad colors — muted, IBM-ish palette */
+        .drum-pad.kick { background: var(--cds-support-error); color: #161616; }
+        .drum-pad.snare { background: var(--cds-support-warning); color: #161616; }
+        .drum-pad.hihat { background: #08bdba; color: #161616; }
+        .drum-pad.hihat-open { background: #3ddbd9; color: #161616; }
+        .drum-pad.tom-high { background: #a56eff; color: #ffffff; }
+        .drum-pad.tom-mid { background: #d4bbff; color: #161616; }
+        .drum-pad.tom-low { background: #be95ff; color: #161616; }
+        .drum-pad.crash { background: var(--cds-support-warning); color: #161616; }
+        .drum-pad.ride { background: #c6c6c6; color: #161616; }
+        .drum-pad.clap { background: #ff8389; color: #161616; }
+
+        /* Volume */
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: var(--cds-spacing-03);
+        }
+
+        .volume-control input[type="range"] {
+            width: 80px;
+            accent-color: var(--cds-button-primary);
+            height: 4px;
+        }
+
+        /* Info bar */
+        .info-bar {
+            margin-top: var(--cds-spacing-05);
+            padding: var(--cds-spacing-04) var(--cds-spacing-05);
+            background: var(--cds-layer-01);
+            border-left: 3px solid var(--cds-interactive);
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 0.75rem;
+            color: var(--cds-text-secondary);
+            text-align: left;
+            max-width: 100%;
+        }
+
+        /* ===== RESPONSIVE — MOBILE FIRST ===== */
+
+        /* Small phones */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1rem;
+            }
+
+            .controls {
+                gap: 0.5rem;
+            }
+
+            .controls select, .controls button {
+                font-size: 0.75rem;
+                padding: 0.4rem 0.6rem;
+                height: 2rem;
+            }
+
+            .piano-container {
+                padding: var(--cds-spacing-03);
+                margin-top: var(--cds-spacing-04);
+            }
+
+            .key.white {
+                width: 26px;
+                height: 120px;
+            }
+
+            .key.black {
+                width: 18px;
+                height: 75px;
+                margin-left: -9px;
+                margin-right: -9px;
+            }
+
+            .key .label {
+                font-size: 0.5rem;
+                bottom: 4px;
+            }
+
+            .key.black .label {
+                font-size: 0.4375rem;
+            }
+
+            .drum-kit {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.5rem;
+            }
+
+            .drum-pad {
+                font-size: 0.625rem;
+                max-width: 100px;
+            }
+
+            .drum-pad .key-hint {
+                font-size: 0.5rem;
+            }
+
+            .info-bar {
+                font-size: 0.6875rem;
+                padding: var(--cds-spacing-03);
+            }
+        }
+
+        /* Tablets / medium phones */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .key.white {
+                width: 36px;
+                height: 150px;
+            }
+
+            .key.black {
+                width: 22px;
+                height: 95px;
+                margin-left: -11px;
+                margin-right: -11px;
+            }
+
+            .drum-kit {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 0.625rem;
+            }
+
+            .drum-pad {
+                max-width: 110px;
+            }
+        }
+
+        /* Large screens */
+        @media (min-width: 769px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .drum-kit {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        /* Touch devices — larger tap targets */
+        @media (hover: none) and (pointer: coarse) {
+            .key.white {
+                min-width: 30px;
+            }
+
+            .drum-pad {
+                min-height: 80px;
+            }
+
+            .controls select, .controls button {
+                min-height: 2.75rem;
+                padding: 0.5rem 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Piano & Bateria Virtual</h1>
+        <div class="controls">
+            <div class="mode-buttons">
+                <button id="btn-piano" class="active" onclick="switchMode('piano')">Piano</button>
+                <button id="btn-drum" onclick="switchMode('drum')">Bateria</button>
+            </div>
+
+            <div id="piano-controls" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                <div>
+                    <label>Região: </label>
+                    <select id="octave-select" onchange="buildPiano()">
+                        <option value="2">Grave (C2-B3)</option>
+                        <option value="3">Médio-Grave (C3-B4)</option>
+                        <option value="4" selected>Central (C4-B5)</option>
+                        <option value="5">Médio-Agudo (C5-B6)</option>
+                        <option value="6">Agudo (C6-B7)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Instrumento: </label>
+                    <select id="instrument-select" onchange="changeInstrument()">
+                        <option value="piano">Piano</option>
+                        <option value="organ">Órgão</option>
+                        <option value="strings">Cordas</option>
+                        <option value="synth">Sintetizador</option>
+                        <option value="flute">Flauta</option>
+                        <option value="brass">Metais</option>
+                        <option value="guitar">Guitarra</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="volume-control">
+                <label>Vol:</label>
+                <input type="range" id="volume" min="0" max="100" value="70" oninput="updateVolume()">
+            </div>
+        </div>
+    </div>
+
+    <div class="piano-container" id="piano-container">
+        <div class="piano" id="piano"></div>
+        <div class="info-bar">
+            Use o teclado do computador ou clique nas teclas. A nota toca e decai sozinha (percussivo).
+        </div>
+    </div>
+
+    <div class="drum-container" id="drum-container">
+        <div class="drum-kit" id="drum-kit"></div>
+        <div class="info-bar">
+            Use o teclado (teclas indicadas) ou clique nos pads
+        </div>
+    </div>
+
+    <script>
+        // Audio Context
+        let audioCtx = null;
+        let masterGain = null;
+        let currentMode = 'piano';
+        let currentInstrument = 'piano';
+        let volume = 0.7;
+        let activeOscillators = {};
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = volume;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function updateVolume() {
+            volume = document.getElementById('volume').value / 100;
+            if (masterGain) {
+                masterGain.gain.value = volume;
+            }
+        }
+
+        // Note frequencies (A4 = 440Hz)
+        const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+        function getFrequency(note, octave) {
+            const semitone = NOTE_NAMES.indexOf(note);
+            const n = (octave - 4) * 12 + (semitone - 9); // relative to A4
+            return 440 * Math.pow(2, n / 12);
+        }
+
+        // Instrument synthesis — percussive (fire-and-forget, auto-decay)
+        function playNote(frequency, noteId) {
+            initAudio();
+            // Stop any previous instance of this note
+            stopNote(noteId);
+
+            const instrument = document.getElementById('instrument-select').value;
+            let nodes = [];
+
+            switch (instrument) {
+                case 'piano': nodes = createPianoSound(frequency); break;
+                case 'organ': nodes = createOrganSound(frequency); break;
+                case 'strings': nodes = createStringsSound(frequency); break;
+                case 'synth': nodes = createSynthSound(frequency); break;
+                case 'flute': nodes = createFluteSound(frequency); break;
+                case 'brass': nodes = createBrassSound(frequency); break;
+                case 'guitar': nodes = createGuitarSound(frequency); break;
+            }
+
+            activeOscillators[noteId] = nodes;
+
+            // Auto-cleanup after decay
+            setTimeout(() => {
+                delete activeOscillators[noteId];
+            }, 2500);
+        }
+
+        function stopNote(noteId) {
+            if (activeOscillators[noteId]) {
+                const nodes = activeOscillators[noteId];
+                const now = audioCtx.currentTime;
+                nodes.forEach(node => {
+                    if (node.gain) {
+                        node.gain.gain.linearRampToValueAtTime(0, now + 0.05);
+                        setTimeout(() => {
+                            try { node.osc.stop(); } catch(e) {}
+                        }, 80);
+                    }
+                });
+                delete activeOscillators[noteId];
+            }
+        }
+
+        function createPianoSound(freq) {
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const osc2 = audioCtx.createOscillator();
+            const gain2 = audioCtx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.6, now);
+            gain.gain.exponentialRampToValueAtTime(0.3, now + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 2);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 2.1);
+
+            osc2.type = 'sine';
+            osc2.frequency.value = freq * 2;
+            gain2.gain.setValueAtTime(0.2, now);
+            gain2.gain.exponentialRampToValueAtTime(0.01, now + 1);
+            osc2.connect(gain2);
+            gain2.connect(masterGain);
+            osc2.start(now);
+            osc2.stop(now + 1.1);
+
+            return [{ osc, gain }, { osc: osc2, gain: gain2 }];
+        }
+
+        function createOrganSound(freq) {
+            const now = audioCtx.currentTime;
+            const harmonics = [1, 2, 3, 4, 5, 6];
+            const nodes = [];
+            const decay = 2.0;
+
+            harmonics.forEach((h, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq * h;
+                const vol = 0.4 / (i + 1);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(vol, now + 0.02);
+                gain.gain.setValueAtTime(vol, now + 0.5);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + decay);
+                osc.connect(gain);
+                gain.connect(masterGain);
+                osc.start(now);
+                osc.stop(now + decay + 0.1);
+                nodes.push({ osc, gain });
+            });
+
+            return nodes;
+        }
+
+        function createStringsSound(freq) {
+            const now = audioCtx.currentTime;
+            const decay = 2.0;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const osc2 = audioCtx.createOscillator();
+            const gain2 = audioCtx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0, now);
+            gain.gain.linearRampToValueAtTime(0.3, now + 0.15);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + decay);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + decay + 0.1);
+
+            osc2.type = 'sawtooth';
+            osc2.frequency.value = freq * 1.003;
+            gain2.gain.setValueAtTime(0, now);
+            gain2.gain.linearRampToValueAtTime(0.25, now + 0.15);
+            gain2.gain.exponentialRampToValueAtTime(0.01, now + decay);
+            osc2.connect(gain2);
+            gain2.connect(masterGain);
+            osc2.start(now);
+            osc2.stop(now + decay + 0.1);
+
+            return [{ osc, gain }, { osc: osc2, gain: gain2 }];
+        }
+
+        function createSynthSound(freq) {
+            const now = audioCtx.currentTime;
+            const decay = 1.5;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+
+            osc.type = 'square';
+            osc.frequency.value = freq;
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(3000, now);
+            filter.frequency.exponentialRampToValueAtTime(800, now + 0.5);
+            filter.Q.value = 5;
+
+            gain.gain.setValueAtTime(0.4, now);
+            gain.gain.linearRampToValueAtTime(0.3, now + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + decay);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + decay + 0.1);
+
+            return [{ osc, gain }];
+        }
+
+        function createFluteSound(freq) {
+            const now = audioCtx.currentTime;
+            const decay = 2.0;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const vibrato = audioCtx.createOscillator();
+            const vibratoGain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0, now);
+            gain.gain.linearRampToValueAtTime(0.4, now + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + decay);
+
+            vibrato.type = 'sine';
+            vibrato.frequency.value = 5;
+            vibratoGain.gain.value = 3;
+            vibrato.connect(vibratoGain);
+            vibratoGain.connect(osc.frequency);
+            vibrato.start(now);
+            vibrato.stop(now + decay + 0.1);
+
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + decay + 0.1);
+
+            return [{ osc, gain }, { osc: vibrato, gain: vibratoGain }];
+        }
+
+        function createBrassSound(freq) {
+            const now = audioCtx.currentTime;
+            const decay = 1.8;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const osc2 = audioCtx.createOscillator();
+            const gain2 = audioCtx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0, now);
+            gain.gain.linearRampToValueAtTime(0.35, now + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + decay);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + decay + 0.1);
+
+            osc2.type = 'square';
+            osc2.frequency.value = freq * 1.5;
+            gain2.gain.setValueAtTime(0, now);
+            gain2.gain.linearRampToValueAtTime(0.1, now + 0.08);
+            gain2.gain.exponentialRampToValueAtTime(0.01, now + decay);
+            osc2.connect(gain2);
+            gain2.connect(masterGain);
+            osc2.start(now);
+            osc2.stop(now + decay + 0.1);
+
+            return [{ osc, gain }, { osc: osc2, gain: gain2 }];
+        }
+
+        function createGuitarSound(freq) {
+            const now = audioCtx.currentTime;
+            const decay = 1.5;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+
+            osc.type = 'sawtooth';
+            osc.frequency.value = freq;
+            filter.type = 'lowpass';
+            filter.frequency.value = 2000;
+            filter.Q.value = 1;
+
+            gain.gain.setValueAtTime(0.5, now);
+            gain.gain.exponentialRampToValueAtTime(0.2, now + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + decay);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + decay + 0.1);
+
+            return [{ osc, gain }];
+        }
+
+        // Piano keyboard mapping for 2 octaves (14 white keys, 10 black keys)
+        // White keys: bottom row a-k (7) + top row q-u (7)
+        // Black keys: w, e, t, y, u for 1st octave sharps; mapped to number row for 2nd
+        // Layout: white keys use letters, black keys use digits
+        const KEY_MAP_WHITE = ['a','s','d','f','g','h','j','k','l',';','z','x','c','v'];
+        // Black keys correspond to: C# D# | F# G# A# | C# D# | F# G# A#
+        const KEY_MAP_BLACK = ['w','e','t','y','u','o','p','[',']','\\'];
+
+        let pianoKeys = [];
+
+        function buildPiano() {
+            const startOctave = parseInt(document.getElementById('octave-select').value);
+            const numOctaves = 2;
+            const piano = document.getElementById('piano');
+            piano.innerHTML = '';
+            pianoKeys = [];
+
+            let whiteIndex = 0;
+            let blackIndex = 0;
+
+            for (let oct = startOctave; oct < startOctave + numOctaves; oct++) {
+                for (let n = 0; n < 12; n++) {
+                    const noteName = NOTE_NAMES[n];
+                    const isBlack = noteName.includes('#');
+                    const freq = getFrequency(noteName, oct);
+                    const noteId = `${noteName}${oct}`;
+
+                    const key = document.createElement('div');
+                    key.className = `key ${isBlack ? 'black' : 'white'}`;
+                    key.dataset.noteId = noteId;
+                    key.dataset.frequency = freq;
+
+                    let keyLabel = '';
+                    if (!isBlack && whiteIndex < KEY_MAP_WHITE.length) {
+                        keyLabel = KEY_MAP_WHITE[whiteIndex];
+                    } else if (isBlack && blackIndex < KEY_MAP_BLACK.length) {
+                        keyLabel = KEY_MAP_BLACK[blackIndex];
+                    }
+
+                    const label = document.createElement('span');
+                    label.className = 'label';
+                    label.textContent = keyLabel;
+                    key.appendChild(label);
+
+                    key.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        initAudio();
+                        key.classList.add('pressed');
+                        playNote(freq, noteId);
+                        setTimeout(() => key.classList.remove('pressed'), 150);
+                    });
+
+                    key.addEventListener('touchstart', (e) => {
+                        e.preventDefault();
+                        initAudio();
+                        key.classList.add('pressed');
+                        playNote(freq, noteId);
+                        setTimeout(() => key.classList.remove('pressed'), 150);
+                    }, { passive: false });
+
+                    piano.appendChild(key);
+
+                    pianoKeys.push({
+                        element: key,
+                        noteId,
+                        frequency: freq,
+                        keyBind: keyLabel,
+                        isBlack
+                    });
+
+                    if (isBlack) blackIndex++;
+                    else whiteIndex++;
+                }
+            }
+        }
+
+        // Drum Machine
+        const DRUM_SOUNDS = [
+            { name: 'Bumbo', key: 'q', className: 'kick', type: 'kick' },
+            { name: 'Caixa', key: 'w', className: 'snare', type: 'snare' },
+            { name: 'Hi-Hat', key: 'e', className: 'hihat', type: 'hihat' },
+            { name: 'Hi-Hat Aberto', key: 'r', className: 'hihat-open', type: 'hihat-open' },
+            { name: 'Tom Agudo', key: 'a', className: 'tom-high', type: 'tom-high' },
+            { name: 'Tom Médio', key: 's', className: 'tom-mid', type: 'tom-mid' },
+            { name: 'Tom Grave', key: 'd', className: 'tom-low', type: 'tom-low' },
+            { name: 'Crash', key: 'f', className: 'crash', type: 'crash' },
+            { name: 'Ride', key: 'g', className: 'ride', type: 'ride' },
+            { name: 'Palma', key: 'h', className: 'clap', type: 'clap' },
+        ];
+
+        function buildDrumKit() {
+            const kit = document.getElementById('drum-kit');
+            kit.innerHTML = '';
+
+            DRUM_SOUNDS.forEach(drum => {
+                const pad = document.createElement('div');
+                pad.className = `drum-pad ${drum.className}`;
+                pad.dataset.type = drum.type;
+                pad.innerHTML = `${drum.name}<span class="key-hint">${drum.key.toUpperCase()}</span>`;
+
+                pad.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    initAudio();
+                    triggerDrum(drum.type, pad);
+                });
+
+                pad.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    initAudio();
+                    triggerDrum(drum.type, pad);
+                }, { passive: false });
+
+                kit.appendChild(pad);
+            });
+        }
+
+        function triggerDrum(type, padElement) {
+            initAudio();
+            padElement.classList.add('pressed');
+            setTimeout(() => padElement.classList.remove('pressed'), 100);
+
+            switch (type) {
+                case 'kick': playKick(); break;
+                case 'snare': playSnare(); break;
+                case 'hihat': playHiHat(false); break;
+                case 'hihat-open': playHiHat(true); break;
+                case 'tom-high': playTom(300); break;
+                case 'tom-mid': playTom(200); break;
+                case 'tom-low': playTom(120); break;
+                case 'crash': playCymbal(0.8); break;
+                case 'ride': playCymbal(0.3); break;
+                case 'clap': playClap(); break;
+            }
+        }
+
+        // --- Realistic acoustic drum synthesis (U2 / Larry Mullen Jr. style) ---
+        // Deep kick with beater click, ambient snare with wire rattle,
+        // metallic hihats, resonant toms, shimmering cymbals
+
+        function createNoiseBuffer(duration) {
+            const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            return buffer;
+        }
+
+        function playKick() {
+            const now = audioCtx.currentTime;
+
+            // Sub body — deep and round
+            const sub = audioCtx.createOscillator();
+            const subGain = audioCtx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(80, now);
+            sub.frequency.exponentialRampToValueAtTime(35, now + 0.15);
+            subGain.gain.setValueAtTime(1.0, now);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+            sub.connect(subGain);
+            subGain.connect(masterGain);
+            sub.start(now);
+            sub.stop(now + 0.6);
+
+            // Punch — adds the "thump" chest feel
+            const punch = audioCtx.createOscillator();
+            const punchGain = audioCtx.createGain();
+            punch.type = 'sine';
+            punch.frequency.setValueAtTime(160, now);
+            punch.frequency.exponentialRampToValueAtTime(60, now + 0.04);
+            punchGain.gain.setValueAtTime(0.8, now);
+            punchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            punch.connect(punchGain);
+            punchGain.connect(masterGain);
+            punch.start(now);
+            punch.stop(now + 0.1);
+
+            // Beater click — the attack transient
+            const click = audioCtx.createBufferSource();
+            click.buffer = createNoiseBuffer(0.015);
+            const clickGain = audioCtx.createGain();
+            const clickFilter = audioCtx.createBiquadFilter();
+            clickFilter.type = 'bandpass';
+            clickFilter.frequency.value = 3500;
+            clickFilter.Q.value = 2;
+            clickGain.gain.setValueAtTime(0.4, now);
+            clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
+            click.connect(clickFilter);
+            clickFilter.connect(clickGain);
+            clickGain.connect(masterGain);
+            click.start(now);
+            click.stop(now + 0.02);
+        }
+
+        function playSnare() {
+            const now = audioCtx.currentTime;
+
+            // Shell body — tuned drum head
+            const body = audioCtx.createOscillator();
+            const bodyGain = audioCtx.createGain();
+            body.type = 'triangle';
+            body.frequency.setValueAtTime(220, now);
+            body.frequency.exponentialRampToValueAtTime(150, now + 0.05);
+            bodyGain.gain.setValueAtTime(0.7, now);
+            bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            body.connect(bodyGain);
+            bodyGain.connect(masterGain);
+            body.start(now);
+            body.stop(now + 0.2);
+
+            // Overtone ring — gives it that open "crack"
+            const ring = audioCtx.createOscillator();
+            const ringGain = audioCtx.createGain();
+            ring.type = 'sine';
+            ring.frequency.value = 350;
+            ringGain.gain.setValueAtTime(0.25, now);
+            ringGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            ring.connect(ringGain);
+            ringGain.connect(masterGain);
+            ring.start(now);
+            ring.stop(now + 0.15);
+
+            // Snare wires — filtered noise with longer tail
+            const wireNoise = audioCtx.createBufferSource();
+            wireNoise.buffer = createNoiseBuffer(0.35);
+            const wireGain = audioCtx.createGain();
+            const wireHp = audioCtx.createBiquadFilter();
+            const wireLp = audioCtx.createBiquadFilter();
+            wireHp.type = 'highpass';
+            wireHp.frequency.value = 2000;
+            wireLp.type = 'lowpass';
+            wireLp.frequency.value = 9000;
+            wireGain.gain.setValueAtTime(0.55, now);
+            wireGain.gain.setValueAtTime(0.45, now + 0.03);
+            wireGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            wireNoise.connect(wireHp);
+            wireHp.connect(wireLp);
+            wireLp.connect(wireGain);
+            wireGain.connect(masterGain);
+            wireNoise.start(now);
+            wireNoise.stop(now + 0.35);
+
+            // Room ambience — very short reverb-like tail
+            const roomNoise = audioCtx.createBufferSource();
+            roomNoise.buffer = createNoiseBuffer(0.15);
+            const roomGain = audioCtx.createGain();
+            const roomFilter = audioCtx.createBiquadFilter();
+            roomFilter.type = 'bandpass';
+            roomFilter.frequency.value = 1200;
+            roomFilter.Q.value = 0.5;
+            roomGain.gain.setValueAtTime(0.15, now + 0.01);
+            roomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            roomNoise.connect(roomFilter);
+            roomFilter.connect(roomGain);
+            roomGain.connect(masterGain);
+            roomNoise.start(now + 0.01);
+            roomNoise.stop(now + 0.16);
+        }
+
+        function playHiHat(open) {
+            const now = audioCtx.currentTime;
+            const duration = open ? 0.6 : 0.08;
+
+            // Multiple metallic oscillators (simulates bell alloy vibration)
+            const freqs = [3200, 4700, 6300, 8500];
+            freqs.forEach((f, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.value = f + (Math.random() * 80 - 40);
+                const vol = (0.12 - i * 0.02);
+                gain.gain.setValueAtTime(vol, now);
+                if (open) {
+                    gain.gain.setValueAtTime(vol * 0.7, now + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                } else {
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                }
+                osc.connect(gain);
+                gain.connect(masterGain);
+                osc.start(now);
+                osc.stop(now + duration + 0.01);
+            });
+
+            // Noise layer — adds the "tss" sizzle
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = createNoiseBuffer(duration);
+            const nGain = audioCtx.createGain();
+            const nFilter = audioCtx.createBiquadFilter();
+            nFilter.type = 'highpass';
+            nFilter.frequency.value = open ? 5000 : 8000;
+            nGain.gain.setValueAtTime(open ? 0.25 : 0.3, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.9);
+            noise.connect(nFilter);
+            nFilter.connect(nGain);
+            nGain.connect(masterGain);
+            noise.start(now);
+            noise.stop(now + duration);
+        }
+
+        function playTom(freq) {
+            const now = audioCtx.currentTime;
+            const decay = 0.5 + (200 / freq) * 0.3; // lower toms ring longer
+
+            // Drum head fundamental
+            const head = audioCtx.createOscillator();
+            const headGain = audioCtx.createGain();
+            head.type = 'sine';
+            head.frequency.setValueAtTime(freq * 1.1, now);
+            head.frequency.exponentialRampToValueAtTime(freq, now + 0.04);
+            headGain.gain.setValueAtTime(0.7, now);
+            headGain.gain.exponentialRampToValueAtTime(0.001, now + decay);
+            head.connect(headGain);
+            headGain.connect(masterGain);
+            head.start(now);
+            head.stop(now + decay + 0.05);
+
+            // Shell resonance — slight overtone
+            const shell = audioCtx.createOscillator();
+            const shellGain = audioCtx.createGain();
+            shell.type = 'triangle';
+            shell.frequency.value = freq * 1.6;
+            shellGain.gain.setValueAtTime(0.2, now);
+            shellGain.gain.exponentialRampToValueAtTime(0.001, now + decay * 0.6);
+            shell.connect(shellGain);
+            shellGain.connect(masterGain);
+            shell.start(now);
+            shell.stop(now + decay * 0.6 + 0.05);
+
+            // Stick attack
+            const attack = audioCtx.createBufferSource();
+            attack.buffer = createNoiseBuffer(0.01);
+            const attackGain = audioCtx.createGain();
+            const attackFilter = audioCtx.createBiquadFilter();
+            attackFilter.type = 'bandpass';
+            attackFilter.frequency.value = 2500;
+            attackFilter.Q.value = 1;
+            attackGain.gain.setValueAtTime(0.3, now);
+            attackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.012);
+            attack.connect(attackFilter);
+            attackFilter.connect(attackGain);
+            attackGain.connect(masterGain);
+            attack.start(now);
+            attack.stop(now + 0.015);
+        }
+
+        function playCymbal(intensity) {
+            const now = audioCtx.currentTime;
+            // Crash = long shimmer, Ride = shorter with more bell
+            const isCrash = intensity > 0.5;
+            const duration = isCrash ? 2.5 : 1.2;
+
+            // Metallic partials — inharmonic series for realistic cymbal
+            const partials = isCrash
+                ? [650, 1320, 2450, 3800, 5200, 7100, 9500]
+                : [1200, 2800, 4200, 5600, 7800];
+
+            partials.forEach((f, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = f + (Math.random() * 60 - 30);
+                const vol = (isCrash ? 0.08 : 0.06) / (1 + i * 0.3);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(vol * 0.4, now + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration * (1 - i * 0.08));
+                osc.connect(gain);
+                gain.connect(masterGain);
+                osc.start(now);
+                osc.stop(now + duration + 0.1);
+            });
+
+            // Shimmer noise layer
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = createNoiseBuffer(duration);
+            const nGain = audioCtx.createGain();
+            const nHp = audioCtx.createBiquadFilter();
+            const nLp = audioCtx.createBiquadFilter();
+            nHp.type = 'highpass';
+            nHp.frequency.value = isCrash ? 3000 : 5000;
+            nLp.type = 'lowpass';
+            nLp.frequency.value = 12000;
+            nGain.gain.setValueAtTime(isCrash ? 0.2 : 0.1, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.8);
+            noise.connect(nHp);
+            nHp.connect(nLp);
+            nLp.connect(nGain);
+            nGain.connect(masterGain);
+            noise.start(now);
+            noise.stop(now + duration);
+
+            // Ride bell (only for ride)
+            if (!isCrash) {
+                const bell = audioCtx.createOscillator();
+                const bellGain = audioCtx.createGain();
+                bell.type = 'sine';
+                bell.frequency.value = 3200;
+                bellGain.gain.setValueAtTime(0.15, now);
+                bellGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                bell.connect(bellGain);
+                bellGain.connect(masterGain);
+                bell.start(now);
+                bell.stop(now + 0.45);
+            }
+        }
+
+        function playClap() {
+            const now = audioCtx.currentTime;
+
+            // Layered hand clap — multiple micro-hits with room
+            const hits = 4;
+            for (let i = 0; i < hits; i++) {
+                const offset = i * 0.012 + Math.random() * 0.005;
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = createNoiseBuffer(0.035);
+                const gain = audioCtx.createGain();
+                const bp = audioCtx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.value = 1800 + Math.random() * 400;
+                bp.Q.value = 1.5;
+                gain.gain.setValueAtTime(0.5, now + offset);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06);
+                noise.connect(bp);
+                bp.connect(gain);
+                gain.connect(masterGain);
+                noise.start(now + offset);
+                noise.stop(now + offset + 0.07);
+            }
+
+            // Room tail
+            const tail = audioCtx.createBufferSource();
+            tail.buffer = createNoiseBuffer(0.2);
+            const tailGain = audioCtx.createGain();
+            const tailFilter = audioCtx.createBiquadFilter();
+            tailFilter.type = 'bandpass';
+            tailFilter.frequency.value = 1500;
+            tailFilter.Q.value = 0.7;
+            tailGain.gain.setValueAtTime(0.18, now + 0.05);
+            tailGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            tail.connect(tailFilter);
+            tailFilter.connect(tailGain);
+            tailGain.connect(masterGain);
+            tail.start(now + 0.05);
+            tail.stop(now + 0.25);
+        }
+
+        // Mode switching
+        function switchMode(mode) {
+            currentMode = mode;
+            document.getElementById('btn-piano').classList.toggle('active', mode === 'piano');
+            document.getElementById('btn-drum').classList.toggle('active', mode === 'drum');
+            document.getElementById('piano-container').style.display = mode === 'piano' ? 'flex' : 'none';
+            document.getElementById('drum-container').style.display = mode === 'drum' ? 'flex' : 'none';
+            document.getElementById('piano-controls').style.display = mode === 'piano' ? 'flex' : 'none';
+        }
+
+        function changeInstrument() {
+            currentInstrument = document.getElementById('instrument-select').value;
+        }
+
+        // Keyboard events — percussive: keydown fires note, no hold behavior
+        document.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            const key = e.key;
+
+            if (currentMode === 'piano') {
+                // Match exactly (case-sensitive for key bindings)
+                const pianoKey = pianoKeys.find(k => k.keyBind === key);
+                if (pianoKey) {
+                    e.preventDefault();
+                    pianoKey.element.classList.add('pressed');
+                    playNote(pianoKey.frequency, pianoKey.noteId);
+                    setTimeout(() => pianoKey.element.classList.remove('pressed'), 150);
+                }
+            } else if (currentMode === 'drum') {
+                const drumSound = DRUM_SOUNDS.find(d => d.key === key.toLowerCase());
+                if (drumSound) {
+                    const pad = document.querySelector(`.drum-pad.${drumSound.className}`);
+                    if (pad) triggerDrum(drumSound.type, pad);
+                }
+            }
+        });
+
+        // Initialize
+        buildPiano();
+        buildDrumKit();
+    </script>
+</body>
+</html>
